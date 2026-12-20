@@ -7,6 +7,15 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      mysql :
+        image : mysql:8.0
+        env :
+            MYSQL_ROOT_PASSWORD : ${{ secrets.MYSQL_ROOT_PASSWORD || 'KoMar24012000' }}
+            MYSQL_DATABASE : book_store
+        ports :
+          - '3306:3306'
+        options : --health-cmd="mysqladmin ping -h localhost -uroot -p${MYSQL_ROOT_PASSWORD:-KoMar24012000}" --health-interval=10s --health-timeout=5s --health-retries=10
 
     steps:
       - uses: actions/checkout@v4
@@ -17,4 +26,8 @@ jobs:
           distribution: 'temurin'
           cache: maven
       - name: Build with Maven
+        env :
+            SPRING_DATASOURCE_URL : jdbc:mysql://127.0.0.1:3306/book_store?serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false
+            SPRING_DATASOURCE_USERNAME : root
+            SPRING_DATASOURCE_PASSWORD : ${{ secrets.MYSQL_ROOT_PASSWORD || 'KoMar24012000' }}
         run: mvn --batch-mode --update-snapshots verify
