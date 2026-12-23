@@ -27,7 +27,8 @@ jobs:
           cache: maven
       - name: Build with Maven
         env :
-            SPRING_DATASOURCE_URL : jdbc:mysql://127.0.0.1:3306/book_store?serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false
+            SPRING_DATASOURCE_URL : jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;MODE=MYSQL
+            SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.h2.Driver
             SPRING_DATASOURCE_USERNAME : root
             SPRING_DATASOURCE_PASSWORD : ${{ secrets.MYSQL_ROOT_PASSWORD || 'KoMar24012000' }}
         run: mvn --batch-mode --update-snapshots verify
